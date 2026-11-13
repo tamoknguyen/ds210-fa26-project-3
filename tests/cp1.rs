@@ -91,7 +91,10 @@ mod apply_and_undo {
         let mut board = start.clone();
         board.apply_move((1, 1));
         board.undo();
-        assert_eq!(board, start, "after apply then undo, nothing should have changed");
+        assert_eq!(
+            board, start,
+            "after apply then undo, nothing should have changed"
+        );
     }
 
     #[test]
@@ -168,25 +171,13 @@ mod score {
     #[test]
     fn five_by_five_counts_every_run() {
         // Row 0: X X X X . is two runs of three. Column 0: X X X is one more. O has one column.
-        let board = Board::from_rows(&[
-            "XXXX.",
-            "X.O..",
-            "X.O..",
-            "..O..",
-            ".....",
-        ]);
+        let board = Board::from_rows(&["XXXX.", "X.O..", "X.O..", "..O..", "....."]);
         assert_eq!(board.score(), 3 - 1);
     }
 
     #[test]
     fn long_diagonal_on_5x5() {
-        let board = Board::from_rows(&[
-            "....O",
-            "...O.",
-            "..O..",
-            ".O...",
-            ".....",
-        ]);
+        let board = Board::from_rows(&["....O", "...O.", "..O..", ".O...", "....."]);
         assert_eq!(board.score(), -2, "four on a diagonal is two runs of three");
     }
 }
@@ -216,25 +207,16 @@ mod game_over {
 
     #[test]
     fn three_in_a_row_does_not_end_5x5() {
-        let board = Board::from_rows(&[
-            "XXX..",
-            "OO...",
-            ".....",
-            ".....",
-            ".....",
-        ]);
-        assert!(!board.is_over(), "on 5x5 the game runs until the board is full");
+        let board = Board::from_rows(&["XXX..", "OO...", ".....", ".....", "....."]);
+        assert!(
+            !board.is_over(),
+            "on 5x5 the game runs until the board is full"
+        );
     }
 
     #[test]
     fn full_5x5_is_over() {
-        let board = Board::from_rows(&[
-            "XOXOX",
-            "OXOXO",
-            "XOXOX",
-            "OXOXO",
-            "XOXOX",
-        ]);
+        let board = Board::from_rows(&["XOXOX", "OXOXO", "XOXOX", "OXOXO", "XOXOX"]);
         assert!(board.is_over());
     }
 }
