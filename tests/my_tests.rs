@@ -15,3 +15,23 @@ fn example_a_row_for_x() {
 }
 
 // Your tests go below. Give each one a name that says what it checks.
+#[test]
+fn four_in_a_row() {
+    let board = Board::from_rows(&["XXXX.", ".....", ".....", ".....", "....."]);
+
+    assert_eq!(board.score(), 2);
+}
+
+#[test]
+fn wall_blocks_row() {
+    let board = Board::from_rows(&["XX#", "...", "..."]);
+
+    assert_eq!(board.score(), 0);
+}
+
+#[test]
+fn o_diagonal() {
+    let board = Board::from_rows(&["....O", "...O.", "..O..", ".....", "....."]);
+
+    assert_eq!(board.score(), -1);
+}
