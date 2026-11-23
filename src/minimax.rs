@@ -26,14 +26,22 @@ pub struct Minimax {
 impl Minimax {
     /// Searches every line of play to the end of the game. Fine on 3x3, hopeless on 5x5.
     pub fn new() -> Minimax {
-        Minimax { max_depth: usize::MAX, label: String::from(AGENT_NAME), heuristic: my_heuristic }
+        Minimax {
+            max_depth: usize::MAX,
+            label: String::from(AGENT_NAME),
+            heuristic: my_heuristic,
+        }
     }
 
     /// Looks `depth` moves ahead, then estimates with `my_heuristic`. Depth 1 looks at each
     /// legal move and nothing further, which with `score_only` is exactly what `Greedy` does.
     pub fn with_depth(depth: usize) -> Minimax {
         assert!(depth >= 1, "an agent has to look at least one move ahead");
-        Minimax { max_depth: depth, label: format!("{AGENT_NAME}(depth {depth})"), heuristic: my_heuristic }
+        Minimax {
+            max_depth: depth,
+            label: format!("{AGENT_NAME}(depth {depth})"),
+            heuristic: my_heuristic,
+        }
     }
 
     /// Looks `depth` moves ahead, then estimates with the function you pass. Give it a
@@ -44,7 +52,11 @@ impl Minimax {
     /// ```
     pub fn with_heuristic(depth: usize, label: &str, heuristic: Heuristic) -> Minimax {
         assert!(depth >= 1, "an agent has to look at least one move ahead");
-        Minimax { max_depth: depth, label: format!("{label}(depth {depth})"), heuristic }
+        Minimax {
+            max_depth: depth,
+            label: format!("{label}(depth {depth})"),
+            heuristic,
+        }
     }
 
     /// The best score the player to move can force from `board`, looking `depth` moves
@@ -60,7 +72,39 @@ impl Minimax {
         //      one less depth, and undo it. X keeps the biggest score it sees, O the
         //      smallest. That is the whole algorithm.
         // `board.to_move()` tells you whose turn it is at this point in the search.
-        todo!("Checkpoint 2: search")
+        if board.is_over() {
+            return board.score();
+        }
+
+        if depth == 0 {
+            return (self.heuristic)(board);
+        }
+
+        let x_turn = board.to_move() == Player::X;
+
+        let mut best_score = if x_turn {
+            i32::MIN
+        } else {
+            i32::MAX
+        };
+
+        for position in board.moves() {
+            board.apply_move(position);
+            let score = self.search(board, depth - 1);
+            board.undo();
+
+            if x_turn {
+                if score > best_score {
+                    best_score = score;
+                }
+            } else {
+                if score < best_score {
+                    best_score = score;
+                }
+            }
+        }
+
+        best_score
     }
 }
 
@@ -74,7 +118,37 @@ impl Agent for Minimax {
         // `board` is borrowed, so clone it first to have one you can apply moves to.
         // Applying a move here is the first level of the search, so call `search` with
         // `self.max_depth - 1`. The constructors make sure `max_depth` is at least 1.
-        todo!("Checkpoint 2: choose_move")
+        let mut copy = board.clone();
+        let moves = copy.moves();
+
+        let mut best_move = moves[0];
+        let x_turn = copy.to_move() == Player::X;
+
+        let mut best_score = if x_turn {
+            i32::MIN
+        } else {
+            i32::MAX
+        };
+
+        for position in moves {
+            copy.apply_move(position);
+            let score = self.search(&mut copy, self.max_depth - 1);
+            copy.undo();
+
+            if x_turn {
+                if score > best_score {
+                    best_score = score;
+                    best_move = position;
+                }
+            } else {
+                if score < best_score {
+                    best_score = score;
+                    best_move = position;
+                }
+            }
+        }   
+
+        best_move
     }
 }
 
@@ -90,4 +164,4 @@ pub fn my_heuristic(board: &Board) -> i32 {
     // Checkpoint 3. `board.score()` is a reasonable first guess: it says who is ahead.
     // It's also blind to everything that hasn't finished yet. Make it see more.
     board.score()
-    }
+}
