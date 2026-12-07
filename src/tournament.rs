@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use crate::agent::Agent;
 use crate::board::Board;
-use crate::game::{play_game, Outcome};
+use crate::game::{Outcome, play_game};
 use crate::player::Player;
 
 /// One agent's line in the standings.
@@ -19,7 +19,12 @@ pub struct Standing {
 
 impl Standing {
     pub fn new(name: String) -> Standing {
-        Standing { name, wins: 0, draws: 0, losses: 0 }
+        Standing {
+            name,
+            wins: 0,
+            draws: 0,
+            losses: 0,
+        }
     }
 
     /// Three for a win, one for a draw.
@@ -35,7 +40,11 @@ impl Standing {
 /// Play every ordered pair of agents on every board in `boards`, the first of the pair as
 /// X. Each game is recorded in both agents' standings. Returns the standings sorted by
 /// points, highest first, with ties broken by name.
-pub fn round_robin(agents: &[Box<dyn Agent>], boards: &[Board], time_limit: Duration) -> Vec<Standing> {
+pub fn round_robin(
+    agents: &[Box<dyn Agent>],
+    boards: &[Board],
+    time_limit: Duration,
+) -> Vec<Standing> {
     // Checkpoint 3.
     //   1. One `Standing` per agent, in the same order as `agents`. `Standing::new` takes
     //      the name, and every agent has one: `agents[i].name()`.
@@ -46,17 +55,79 @@ pub fn round_robin(agents: &[Box<dyn Agent>], boards: &[Board], time_limit: Dura
     //   3. Record each result on both agents' lines. `Outcome::Win(Player::X)` means the
     //      agent playing X won, whichever agent that was.
     //   4. Sort by points, highest first. For ties, by name.
-    todo!("Checkpoint 3: round_robin")
+    let mut standings = Vec::new();
+
+    for agent in agents {
+        standings.push(Standing::new(agent.name()));
+    }
+
+    for i in 0..agents.len() {
+        for j in 0..agents.len() {
+            if i == j {
+                continue;
+            }
+
+            for board in boards {
+                let game = play_game(
+                    &*agents[i],
+                    &*agents[j],
+                    board,
+                    time_limit,
+                    false,
+                );
+
+                match game.outcome {
+                    Outcome::Win(Player::X) => {
+                        standings[i].wins += 1;
+                        standings[j].losses += 1;
+                    }
+                    Outcome::Win(Player::O) => {
+                        standings[i].losses += 1;
+                        standings[j].wins += 1;
+                    }
+                    Outcome::Draw => {
+                        standings[i].draws += 1;
+                        standings[j].draws += 1;
+                    }
+                }
+            }
+        }
+    }
+
+    standings.sort_by(|a, b| {
+        if a.points() > b.points() {
+            std::cmp::Ordering::Less
+        } else if a.points() < b.points() {
+            std::cmp::Ordering::Greater
+        } else {
+            a.name.cmp(&b.name)
+        }
+    });
+
+    standings
     }
 
 /// Print standings as a table.
 pub fn print_standings(standings: &[Standing]) {
-    let width = standings.iter().map(|s| s.name.len()).max().unwrap_or(4).max(4);
-    println!("{:>3}  {:<width$}  {:>6}  {:>4}  {:>5}  {:>6}", "#", "Name", "Points", "Wins", "Draws", "Losses");
+    let width = standings
+        .iter()
+        .map(|s| s.name.len())
+        .max()
+        .unwrap_or(4)
+        .max(4);
+    println!(
+        "{:>3}  {:<width$}  {:>6}  {:>4}  {:>5}  {:>6}",
+        "#", "Name", "Points", "Wins", "Draws", "Losses"
+    );
     for (rank, s) in standings.iter().enumerate() {
         println!(
             "{:>3}  {:<width$}  {:>6}  {:>4}  {:>5}  {:>6}",
-            rank + 1, s.name, s.points(), s.wins, s.draws, s.losses
+            rank + 1,
+            s.name,
+            s.points(),
+            s.wins,
+            s.draws,
+            s.losses
         );
     }
 }

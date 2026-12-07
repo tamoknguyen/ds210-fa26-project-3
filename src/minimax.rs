@@ -12,7 +12,7 @@ pub type Heuristic = fn(&Board) -> i32;
 
 /// What your agent is called in standings. Change this when you enter the tournament:
 /// letters, digits and underscores only, up to 20 characters.
-pub const AGENT_NAME: &str = "Minimax";
+pub const AGENT_NAME: &str = "TN";
 
 pub struct Minimax {
     /// How many moves ahead to look. `usize::MAX` means all the way to the end.
@@ -160,8 +160,53 @@ pub fn score_only(board: &Board) -> i32 {
 
 /// Your heuristic: a guess at how the game will end from a position that isn't finished.
 /// Positive favors X, negative favors O, and the units are runs of three, like `score()`.
+
 pub fn my_heuristic(board: &Board) -> i32 {
-    // Checkpoint 3. `board.score()` is a reasonable first guess: it says who is ahead.
-    // It's also blind to everything that hasn't finished yet. Make it see more.
-    board.score()
+    let mut x_twos = 0;
+    let mut o_twos = 0;
+
+    let n = board.size() as isize;
+    let directions = [(0, 1), (1, 0), (1, 1), (1, -1)];
+
+    for row in 0..board.size() {
+        for col in 0..board.size() {
+            for (dr, dc) in directions {
+                let r2 = row as isize + dr;
+                let c2 = col as isize + dc;
+                let r3 = row as isize + 2 * dr;
+                let c3 = col as isize + 2 * dc;
+
+                if r3 < 0 || r3 >= n || c3 < 0 || c3 >= n {
+                    continue;
+                }
+
+                let first = board.cell(row, col);
+                let second = board.cell(r2 as usize, c2 as usize);
+                let third = board.cell(r3 as usize, c3 as usize);
+
+                let mut xs = 0;
+                let mut os = 0;
+                let mut empty = 0;
+
+                for cell in [first, second, third] {
+                    match cell {
+                        Cell::X => xs += 1,
+                        Cell::O => os += 1,
+                        Cell::Empty => empty += 1,
+                        Cell::Wall => {}
+                    }
+                }
+
+                if xs == 2 && empty == 1 {
+                    x_twos += 1;
+                }
+
+                if os == 2 && empty == 1 {
+                    o_twos += 1;
+                }
+            }
+        }
+    }
+
+    board.score() + x_twos - o_twos
 }

@@ -4,7 +4,7 @@
 
 **GitHub username:** tamoknguyen
 
-**Agent name for the tournament:** _letters, digits and underscores, up to 20 characters. Set `AGENT_NAME` in `src/minimax.rs` to match_
+**Agent name for the tournament:** TN
 
 
 
@@ -66,15 +66,30 @@ Answer the questions from the project handout here, under the headings below. Le
 **Write the answers yourself.** AI can help you understand a question, but the words here have to be yours. The AI citation at the end is required: what you used, for what, and how. If you used none, say so.
 
 ### 1. Clone or undo
+- I cloned the board in one time in choose_move() and in search(), I applied apply_move() and undo() function to avoid cloning the board repeatedly which would use up a lot of memory.
 
 ### 2. One trait, many agents
+- Each agent has its own struct that implements the Agent trait. Seperate structs help make adding agent easier due to the fact that adding an agent to a single struct with enum you would have to change enum and match statement
 
 ### 3. Why `Vec<Box<dyn Agent>>`
-
+- Because different agents have varying sizes. Box stores each agent on the heap and lets the vector hold pointers to them. 
 ### 4. How big is the tree
+- Measurements:
+Board	Depth	Slowest X move
+5×5	      2	    0.001s
+5×5	      3	    0.025s
+5×5	      4	    0.276s
+7×7	      2	    0.009s
+7×7	      3	    0.191s
+7×7	      4	    7.270s (forfeited because above 1s)
 
 ### 5. Your heuristic
+- My heuristic rewards two marks in a row with an empty third cell and accounts for completed runs.
+- It did much better than the score-only heuristic in the arena as my depth-four heuristic won 44 games, drew 4, and lost 0. This would suggest heuristic quality made a particularly large difference.
 
 ### 6. Process
+- Starting with score-only heuristic then changed to recognized open twos
+- Further experimented with reducing search time + improving heuristics
 
 ### AI citation
+- I used it to assist with answering questions, understanding the mathematical equations of count and debugging codes.cargo test
